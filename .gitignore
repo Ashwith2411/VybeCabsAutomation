@@ -1,0 +1,10 @@
+target/
+.settings/
+.classpath
+.project
+test-output/
+workflow.local.properties
+*.local.properties
+.env
+.env.*
+*.log

@@ -1,0 +1,25 @@
+# Private test environment only. See Workflow.md before enabling writes.
+# Options are create, requests, assign or full
+mode=create
+company=
+office.address=
+office.latitude=
+office.longitude=
+manager.email=
+operator.email=
+operator.phone=
+first.name=
+first.code=
+first.email=
+first.phone=
+# Male, Female or Other
+first.gender=
+second.name=
+second.code=
+second.email=
+second.phone=
+second.gender=
+# YYYY-MM-DD in IST and exact test vehicle registration for requests, assign or full
+date=
+vehicle=
+
