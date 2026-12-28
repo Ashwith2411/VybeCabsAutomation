@@ -61,9 +61,13 @@ public class FilterRecoveryTest extends BrowserSession {
                     detail=values.size()+" visible rows, "+(all?"default":mismatches+" mismatches");
                     if(module.equals("Subscriptions")) detail+=". Statuses "+String.join(" / ",new LinkedHashSet<>(values));
                 }
+            } catch(IllegalStateException e) {
+                com.vybecabs.ConsoleReasons.check("BLOCKED", module, id, label, com.vybecabs.ConsoleReasons.describe(e));
+                throw e;
             } catch(WebDriverException e) {
-                result="BLOCKED"; detail=e.getClass().getSimpleName();
+                result="BLOCKED"; detail=com.vybecabs.ConsoleReasons.describe(e);
             }
+            com.vybecabs.ConsoleReasons.check(result, module, id, label, detail);
             if(result.equals("REVIEW") || result.equals("BLOCKED")) issues++;
             var row=List.of(module,id,label,result,detail).stream().map(s->"\""+s.replace("\"","\"\"")+"\"").toList();
             Files.writeString(report,String.join(",",row)+System.lineSeparator(),StandardOpenOption.APPEND);

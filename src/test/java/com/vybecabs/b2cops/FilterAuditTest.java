@@ -117,10 +117,11 @@ public class FilterAuditTest extends BrowserSession {
                 } catch (TimeoutException e) {
                     record(page, key, label, "BLOCKED", "Results remained loading");
                 } catch (RuntimeException | AssertionError e) {
-                    record(page, key, label, "FAIL", e.getClass().getSimpleName());
+                    record(page, key, label, "FAIL", e instanceof IllegalStateException
+                        ? e.getClass().getSimpleName() + ": " + e.getMessage() : e.getClass().getSimpleName());
                 }
             }
-            new Select(driver.findElements(selects).get(index)).selectByVisibleText(original);
+            new Select(driver.findElement(TestIds.exact(key))).selectByVisibleText(original);
             awaitResults();
         }
         if (count == 0) record(page, "select", "", "NONE", "No native select controls on page");
@@ -207,6 +208,7 @@ public class FilterAuditTest extends BrowserSession {
     }
 
     private void record(String page, String control, String option, String status, String detail) {
+        com.vybecabs.ConsoleReasons.check(status, page, control, option, detail == null ? "" : detail);
         String line = String.join(",", List.of(page, control, option, status, detail == null ? "" : detail)
                 .stream().map(v -> "\"" + v.replace("\"", "\"\"").replace("\n", " ") + "\"").toList());
         results.add(line);

@@ -13,6 +13,7 @@ import org.testng.annotations.*;
 import static org.testng.Assert.*;
 
 /** Two independent logins, scoped to the exact same test company. */
+@Listeners(com.vybecabs.ConsoleReasons.class)
 public class CompanyToTripTest {
     private final Properties data=new Properties();
     private String mode,company;

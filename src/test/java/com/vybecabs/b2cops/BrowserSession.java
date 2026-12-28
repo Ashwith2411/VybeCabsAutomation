@@ -15,7 +15,7 @@ import org.testng.Reporter;
 import org.testng.annotations.*;
 import static org.testng.Assert.*;
 
-@Listeners(ModuleOrder.class)
+@Listeners({ModuleOrder.class, com.vybecabs.ConsoleReasons.class})
 public abstract class BrowserSession {
     private static final String TEST_PHONE = com.vybecabs.TestSettings.get("b2cops.phone");
     private static final String SITE = com.vybecabs.TestSettings.get("b2cops.url");

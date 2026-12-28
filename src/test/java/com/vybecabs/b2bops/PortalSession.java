@@ -5,7 +5,7 @@ import org.openqa.selenium.chrome.*;
 import org.testng.annotations.*;
 import java.time.Duration;
 
-@Listeners(ModuleOrder.class)
+@Listeners({ModuleOrder.class, com.vybecabs.ConsoleReasons.class})
 public abstract class PortalSession {
     protected static PortalPage page;
     protected static WebDriver driver;

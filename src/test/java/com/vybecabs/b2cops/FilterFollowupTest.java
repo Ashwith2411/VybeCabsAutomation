@@ -49,6 +49,7 @@ public class FilterFollowupTest extends BrowserSession {
                     statuses.stream().allMatch(v -> matches(v, test[2])) ? "PASS" : "UNCONFIRMED";
             } catch (RuntimeException e) {
                 result = "BLOCKED";
+                com.vybecabs.ConsoleReasons.check(result, test[0], test[1], test[2], com.vybecabs.ConsoleReasons.describe(e));
             } finally {
                 try { new Select(driver.findElement(selector)).selectByVisibleText(original); }
                 catch (RuntimeException ignored) {}
