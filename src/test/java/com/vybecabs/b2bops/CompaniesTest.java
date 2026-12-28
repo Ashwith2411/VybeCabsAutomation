@@ -44,7 +44,7 @@ public class CompaniesTest extends PortalSession {
     @Test(priority=1028, groups="read")
     public void TC_COMPANIES_blankFields() {
         page.open("clients","Client Management");
-        new com.vybecabs.Controls(driver).blankForm("clients-button-create-company","clients-create-company-modal-button-l204",
+        new com.vybecabs.Controls(driver).blankForm("clients-button-create-company","clients-create-company-modal-button-create-company",
             "clients-create-company-modal-button-cancel","Enter the company name","Enter the industry",
             "Enter the office address","Enter a latitude between -90 and 90","Enter a longitude between -180 and 180",
             "Enter a valid email address","Enter a 10-digit mobile number","Enter a whole number of slabs");

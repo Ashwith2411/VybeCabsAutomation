@@ -48,52 +48,52 @@ public class TripPlanningTest extends PortalSession {
     @Test(priority=1141, groups="read")
     public void TC_PLAN_Morning() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Morning");
+        new com.vybecabs.Controls(driver).chip("requirements-time-chip-MORNING","Morning");
     }
     @Test(priority=1142, groups="read")
     public void TC_PLAN_Afternoon() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Afternoon");
+        new com.vybecabs.Controls(driver).chip("requirements-time-chip-AFTERNOON","Afternoon");
     }
     @Test(priority=1143, groups="read")
     public void TC_PLAN_Evening() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Evening");
+        new com.vybecabs.Controls(driver).chip("requirements-time-chip-EVENING","Evening");
     }
     @Test(priority=1144, groups="read")
     public void TC_PLAN_Night() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Night");
+        new com.vybecabs.Controls(driver).chip("requirements-time-chip-NIGHT","Night");
     }
     @Test(priority=1145, groups="read")
     public void TC_PLAN_Notplannedyet() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Not planned yet");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-REQUESTED","Not planned yet");
     }
     @Test(priority=1146, groups="read")
     public void TC_PLAN_Couldntbeplanned() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Couldn't be planned");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-NOT_PLACED","Couldn't be planned");
     }
     @Test(priority=1147, groups="read")
     public void TC_PLAN_Planned() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Planned");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-PLANNED","Planned");
     }
     @Test(priority=1148, groups="read")
     public void TC_PLAN_Completed() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Completed");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-COMPLETED","Completed");
     }
     @Test(priority=1149, groups="read")
     public void TC_PLAN_Noshow() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("No show");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-NO_SHOW","No show");
     }
     @Test(priority=1151, groups="read")
     public void TC_PLAN_Cancelled() {
         page.open("requirements","Trip Planning");
-        new com.vybecabs.Controls(driver).chip("Cancelled");
+        new com.vybecabs.Controls(driver).chip("requirements-status-chip-CANCELLED","Cancelled");
     }
 }
 

@@ -1,5 +1,7 @@
 package com.vybecabs.b2bops;
 
+import com.vybecabs.TestIds;
+
 import com.vybecabs.Controls;
 import java.util.*;
 import org.openqa.selenium.*;
@@ -10,13 +12,13 @@ public class TripPlanner extends Controls {
     private static final String MAN="requirements-manual-tab-";
     private static final String LIST="requirements-requirements-list-";
     private static final String CLEAR=MAN+"button-clear-ticks";
-    private static final String CREATE=MAN+"button-l395";
-    private static final String LOOKUP=MAN+"button-l303";
-    private static final String DRIVER=MAN+"input-manual-driver";
+    private static final String CREATE=MAN+"button-create-trip";
+    private static final String LOOKUP=MAN+"button-find-available-drivers";
+    private static final String DRIVER="driver-select-";
     public TripPlanner(WebDriver driver){super(driver);}
 
     public void preview(){
-        var boxes=driver.findElements(id(LIST+"input-l285")).stream()
+        var boxes=driver.findElements(TestIds.prefix("request-select-")).stream()
             .filter(WebElement::isEnabled).filter(WebElement::isDisplayed).toList();
         if(boxes.isEmpty()) throw new SkipException("No eligible requests for a planning preview");
         assertTrue(boxes.stream().noneMatch(WebElement::isSelected));
@@ -26,25 +28,25 @@ public class TripPlanner extends Controls {
             inventory("b2bops-SelectedRequest");
             assertFalse(driver.findElement(id(CREATE)).isEnabled(),"Trip enabled without a driver");
             click(MAN+"segmented-l238-EXISTING");
-            assertFalse(driver.findElement(id(MAN+"button-l287")).isEnabled());
+            assertFalse(driver.findElement(id(MAN+"button-ask-to-add")).isEnabled());
             click(MAN+"segmented-l238-NEW");
             click(LOOKUP);
-            wait.until(d->!d.findElements(id(DRIVER)).isEmpty() ||
-                d.findElement(By.tagName("main")).getText().toLowerCase(Locale.ROOT).contains("no driver"));
+            wait.until(d->!d.findElements(TestIds.prefix(DRIVER)).isEmpty() ||
+                TestIds.text(d).toLowerCase(Locale.ROOT).contains("no driver"));
             inventory("b2bops-AvailableDrivers");
             assertFalse(driver.findElement(id(CREATE)).isEnabled());
         } finally {
             click(CLEAR);
             hidden(CLEAR);
-            assertTrue(driver.findElements(id(LIST+"input-l285")).stream().noneMatch(WebElement::isSelected));
+            assertTrue(driver.findElements(TestIds.prefix("request-select-")).stream().noneMatch(WebElement::isSelected));
         }
     }
     private WebElement row(String code,String date,String status){
         return wait.withMessage("Missing unique "+status+" request for "+code).until(d->{
-            var rows=d.findElements(By.cssSelector("main tbody tr")).stream().filter(r->{
+            var rows=TestIds.rows(d).stream().filter(r->{
                 var lines=r.getText().lines().map(String::strip).toList();
                 return lines.stream().anyMatch(l->Arrays.asList(l.split("\\s+")).contains(code))
-                    && r.getText().lines().anyMatch(line->line.strip().equals(date)||line.strip().equals("0"+date)) && r.getText().contains("To office")
+                    && TestIds.cells(r).stream().anyMatch(line->line.equals(date)||line.equals("0"+date)) && r.getText().contains("To office")
                     && r.getText().contains("09:00") && r.getText().contains(status);
             }).toList();
             return rows.size()==1?rows.get(0):null;
@@ -56,17 +58,17 @@ public class TripPlanner extends Controls {
         dateOrTime(LIST+"input-plan-list-from",day);
         new org.openqa.selenium.support.ui.Select(ready(LIST+"select-plan-list-direction")).selectByVisibleText("To office");
         for(String code:List.of(first,second)){
-            WebElement box=row(code,date,"Not planned yet").findElement(id(LIST+"input-l285"));
+            WebElement box=row(code,date,"Not planned yet").findElement(TestIds.prefix("request-select-"));
             assertTrue(box.isEnabled()&&!box.isSelected());
             box.click();
         }
         ready(CLEAR);
-        assertEquals(driver.findElements(id(LIST+"input-l285")).stream().filter(WebElement::isSelected).count(),2L);
+        assertEquals(driver.findElements(TestIds.prefix("request-select-")).stream().filter(WebElement::isSelected).count(),2L);
         click(LOOKUP);
         WebElement driverChoice=wait.withMessage("Approved vehicle unavailable for both riders").until(d->{
-            var choices=d.findElements(id(DRIVER)).stream().filter(e->e.isEnabled() &&
-                Arrays.asList(e.findElement(By.xpath("./ancestor::tr")).getText().split("\\s+")).contains(vehicle)).toList();
-            return choices.size()==1?choices.get(0):null;
+            var choices=d.findElements(TestIds.prefix("available-driver-row-")).stream().filter(e->e.isDisplayed() &&
+                Arrays.asList(e.getText().split("\\s+")).contains(vehicle)).toList();
+            return choices.size()==1?choices.get(0).findElement(TestIds.prefix(DRIVER)):null;
         });
         driverChoice.click();
         assertTrue(driverChoice.isSelected());

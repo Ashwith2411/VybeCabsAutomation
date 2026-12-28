@@ -16,7 +16,7 @@ public class ReportsTest extends PortalSession {
     @Test(priority=1300, groups="read")
     public void TC_REPORTS_003_show() {
         page.open("reports","Reports");
-        page.show("reports-report-card-button-open");
+        page.showPrefix("report-open-");
     }
     @Test(priority=1274, groups="read")
     public void TC_REPORTS_visibleControls() {

@@ -16,12 +16,12 @@ public class SafetyTest extends PortalSession {
     @Test(priority=1330, groups="read")
     public void TC_SAFETY_003_click() {
         page.open("safety","Safety & SOS");
-        page.click("safety-button-l167"); page.text("SOS");
+        page.click("safety-button-sos-incidents"); page.text("SOS");
     }
     @Test(priority=1340, groups="read")
     public void TC_SAFETY_004_click() {
         page.open("safety","Safety & SOS");
-        page.click("safety-button-l160"); page.text("Escort coverage");
+        page.click("safety-button-escort-coverage"); page.text("Escort coverage");
     }
     @Test(priority=1304, groups="read")
     public void TC_SAFETY_visibleControls() {

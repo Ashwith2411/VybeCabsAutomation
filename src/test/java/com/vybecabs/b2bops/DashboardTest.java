@@ -6,7 +6,7 @@ public class DashboardTest extends PortalSession {
     @Test(priority=1020, groups="read")
     public void TC_DASHBOARD_001_show() {
         page.open("dashboard","Overview");
-        page.show("clients-client-card-button-l8");
+        page.showPrefix("client-card-");
     }
     @Test(priority=1014, groups="read")
     public void TC_DASHBOARD_visibleControls() {

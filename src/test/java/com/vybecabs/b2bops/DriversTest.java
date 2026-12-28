@@ -43,7 +43,7 @@ public class DriversTest extends PortalSession {
     public void TC_DRIVERS_cancelRegistration() {
         page.open("drivers","Drivers");
         com.vybecabs.Controls ui = new com.vybecabs.Controls(driver);
-        ui.dialog("drivers-button-add-driver","drivers-button-l497","drivers-button-cancel","b2bops-AddDriver");
+        ui.dialog("drivers-button-add-driver","drivers-button-cancel","drivers-button-cancel","b2bops-AddDriver");
     }
     @Test(priority=1056, groups="read")
     public void TC_DRIVERS_nextAndPrevious() {
