@@ -33,12 +33,12 @@ public class TripsTest extends PortalSession {
     @Test(priority=2136, groups="read")
     public void TC_Trips_help() {
         page.open("trips","Trips");
-        new com.vybecabs.Controls(driver).expandAndRestore("[data-testid=how-it-works-toggle]");
+        new com.vybecabs.Controls(driver).expandAndRestore(com.vybecabs.TestIds.exact("how-it-works-toggle"));
     }
     @Test(priority=2141, groups="read")
     public void TC_TRIPS_openCloseDetails() {
         page.open("trips","Trips");
-        new com.vybecabs.Controls(driver).expandAndRestore("[data-testid^=trip-row-expand-]");
+        new com.vybecabs.Controls(driver).expandAndRestore(com.vybecabs.TestIds.prefix("trip-row-expand-"));
     }
 }
 

@@ -62,32 +62,32 @@ public class RideRequestsTest extends PortalSession {
     @Test(priority=2111, groups="read")
     public void TC_REQUEST_Requested() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("Requested");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-requested","Requested");
     }
     @Test(priority=2112, groups="read")
     public void TC_REQUEST_Notplannedyet() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("Not planned yet");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-not-placed","Not planned yet");
     }
     @Test(priority=2113, groups="read")
     public void TC_REQUEST_Planned() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("Planned");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-planned","Planned");
     }
     @Test(priority=2114, groups="read")
     public void TC_REQUEST_Completed() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("Completed");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-completed","Completed");
     }
     @Test(priority=2115, groups="read")
     public void TC_REQUEST_Noshow() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("No show");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-no-show","No show");
     }
     @Test(priority=2116, groups="read")
     public void TC_REQUEST_Cancelled() {
         page.open("data-imports","Ride requests");
-        new com.vybecabs.Controls(driver).chip("Cancelled");
+        new com.vybecabs.Controls(driver).chip("requests-status-chip-cancelled","Cancelled");
     }
 }
 

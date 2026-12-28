@@ -33,7 +33,7 @@ public class DriversTest extends PortalSession {
     @Test(priority=2206, groups="read")
     public void TC_Drivers_help() {
         page.open("fleet","Drivers");
-        new com.vybecabs.Controls(driver).expandAndRestore("[data-testid=how-it-works-toggle]");
+        new com.vybecabs.Controls(driver).expandAndRestore(com.vybecabs.TestIds.exact("how-it-works-toggle"));
     }
 }
 

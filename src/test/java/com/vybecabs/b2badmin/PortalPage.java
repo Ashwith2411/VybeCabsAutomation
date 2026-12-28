@@ -1,5 +1,7 @@
 package com.vybecabs.b2badmin;
 
+import com.vybecabs.TestIds;
+
 import java.net.URI;
 import java.time.Duration;
 import java.util.*;
@@ -25,12 +27,13 @@ public final class PortalPage {
         wait=new WebDriverWait(driver,Duration.ofSeconds(40));
         wait.ignoring(StaleElementReferenceException.class);
     }
-    private By id(String key){ return By.cssSelector("[data-testid='"+key+"']"); }
+    private By id(String key){ return TestIds.exact(key); }
     private WebElement ready(String key){ return wait.until(elementToBeClickable(id(key))); }
     private boolean visible(String key){ return driver.findElements(id(key)).stream().anyMatch(WebElement::isDisplayed); }
     public void click(String key){ ready(key).click(); }
+    public void showPrefix(String prefix){ wait.until(visibilityOfElementLocated(TestIds.prefix(prefix))); }
     public void show(String key){ wait.until(visibilityOfElementLocated(id(key))); }
-    public void text(String value){ wait.until(textToBePresentInElementLocated(By.tagName("main"),value)); }
+    public void text(String value){ wait.until(d->TestIds.text(d).contains(value)); }
     private void origin(){
         assertTrue(driver.getCurrentUrl().startsWith(BASE+"/"),"Unexpected portal origin");
     }
@@ -49,7 +52,7 @@ public final class PortalPage {
             ready("login-otp-input").sendKeys(OTP);
             click("login-verify-button");
         }
-        By choice=By.cssSelector("[data-testid^='login-company-option-']");
+        By choice=TestIds.prefix("login-company-option-");
         wait.until(d->visible(SIGN_OUT)||!d.findElements(choice).isEmpty());
         if(!visible(SIGN_OUT)) choose(choice);
         authenticated();
@@ -60,7 +63,7 @@ public final class PortalPage {
         show(SIGN_OUT);
         origin();
         assertFalse(visible("login-phone-input"));
-        wait.until(d->d.findElement(By.tagName("aside")).getText().lines().anyMatch(CLIENT::equals));
+        wait.until(d->TestIds.text(d).lines().anyMatch(CLIENT::equals));
     }
     private void choose(By locator){
         wait.until(d->d.findElements(locator).stream().filter(WebElement::isDisplayed)
@@ -72,22 +75,21 @@ public final class PortalPage {
         String path=URI.create(link.getAttribute("href")).getPath();
         if(!URI.create(driver.getCurrentUrl()).getPath().equals(path)) link.click();
         wait.until(d->URI.create(d.getCurrentUrl()).getPath().equals(path));
-        if(!title.isEmpty()) wait.until(d->d.findElement(By.cssSelector("main h1")).getText().strip().equals(title));
+        if(!title.isEmpty()) wait.until(d->TestIds.text(d).lines().anyMatch(title::equals));
         authenticated();
         
         loaded();
     }
     private void loaded(){
         wait.until(d->{
-            String body=d.findElement(By.tagName("main")).getText();
+            String body=TestIds.text(d);
             return !body.isBlank() && !body.contains("Loading") && !body.contains("Refreshing");
         });
-        String body=driver.findElement(By.tagName("main")).getText().toLowerCase(Locale.ROOT);
+        String body=TestIds.text(driver).toLowerCase(Locale.ROOT);
         assertFalse(body.contains("session no longer valid")||body.contains("couldn’t load")||body.contains("failed to load")||body.contains("could not load")||body.contains("something went wrong"),"Module failed to load");
     }
     private List<WebElement> rows(){
-        return driver.findElements(By.cssSelector("main tbody tr")).stream()
-            .filter(WebElement::isDisplayed).filter(r->r.findElements(By.tagName("td")).size()>1).toList();
+        return TestIds.rows(driver);
     }
     public void search(String key){
         WebElement box=ready(key);
@@ -116,14 +118,14 @@ public final class PortalPage {
                 loaded();
                 String evidence="selection only";
                 if(!header.isEmpty()&&!label.equals(original)&&!label.startsWith("All ")&&!label.equals("Live: all")){
-                    var headers=driver.findElements(By.cssSelector("main table thead th")).stream()
-                        .map(e->e.getText().strip().toUpperCase(Locale.ROOT)).toList();
+                    var headers=TestIds.headers(driver);
                     int index=headers.indexOf(header);
                     var records=rows();
                     if(records.isEmpty()) evidence="no matching rows";
-                    else if(index>=0){
+                    else {
+                        assertTrue(index>=0,"Missing data-testid on header "+header);
                         for(var row:records){
-                            String actual=row.findElements(By.tagName("td")).get(index).getText().strip();
+                            String actual=TestIds.cells(row).get(index);
                             assertTrue(actual.lines().anyMatch(label::equalsIgnoreCase),key+" expected "+label+" in "+header);
                         }
                         evidence=records.size()+" matching rows";
@@ -137,24 +139,21 @@ public final class PortalPage {
         }
     }
     public void dates(String from,String to){
-        String a=ready(from).getDomProperty("value"), b=ready(to).getDomProperty("value");
-        assertEquals(ready(from).getDomProperty("type"),"date");
-        assertEquals(ready(to).getDomProperty("type"),"date");
-        if(!a.isEmpty()&&!b.isEmpty()) assertTrue(a.compareTo(b)<=0,"Start date exceeds end date");
+        new com.vybecabs.DateRangeCheck(driver, "b2badmin "+URI.create(driver.getCurrentUrl()).getPath()).check(from,to);
     }
     public void tabs(String prefix,String reset){
-        By buttons=By.cssSelector("main [data-testid^='"+prefix+"']");
+        By buttons=TestIds.prefix(prefix);
         var keys=driver.findElements(buttons).stream().filter(WebElement::isDisplayed)
             .map(e->e.getDomAttribute("data-testid")).toList();
         assertTrue(keys.size()>1,"Missing filters "+prefix);
         try {
             for(String key:keys){
-                click(key);
+                new com.vybecabs.Controls(driver).clickCentered(id(key));
                 loaded();
                 show(key);
                 Reporter.log("Opened "+key,true);
             }
-        } finally { if(!reset.isEmpty()) click(reset); }
+        } finally { if(!reset.isEmpty()) new com.vybecabs.Controls(driver).clickCentered(id(reset)); }
     }
     public void signOut(){
         click(SIGN_OUT);

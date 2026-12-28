@@ -1,5 +1,7 @@
 package com.vybecabs.b2badmin;
 
+import com.vybecabs.TestIds;
+
 import com.vybecabs.Controls;
 import java.util.*;
 import org.openqa.selenium.*;
@@ -14,10 +16,10 @@ public class EmployeeTrips extends Controls {
     public void employee(Properties data,String prefix){
         String code=data.getProperty(prefix+"code"),name=data.getProperty(prefix+"name");
         fill("employees-search-input",code);
-        wait.until(d->d.findElements(By.cssSelector("main tbody tr td:nth-child(2)")).isEmpty()
-            ||d.findElements(By.cssSelector("main tbody tr td:first-child")).stream().anyMatch(e->code.equals(e.getText())));
-        assertTrue(driver.findElements(By.cssSelector("main tbody tr td:first-child")).stream()
-            .noneMatch(e->code.equals(e.getText())),"Employee code already in use");
+        wait.until(d->TestIds.rows(d).isEmpty()
+            ||TestIds.rows(d).stream().anyMatch(e->code.equals(TestIds.cells(e).get(0))));
+        assertTrue(TestIds.rows(driver).stream()
+            .noneMatch(e->code.equals(TestIds.cells(e).get(0))),"Employee code already in use");
         click("employees-add-button");
         for(String key:List.of("code","name","email","phone")) fill(ADD+key+"-input",data.getProperty(prefix+key));
         new Select(ready(ADD+"gender-select")).selectByVisibleText(data.getProperty(prefix+"gender"));
@@ -25,9 +27,9 @@ public class EmployeeTrips extends Controls {
         hidden(ADD+"name-input");
         fill("employees-search-input",code);
         wait.withMessage("Employee missing from saved roster").until(d->
-            d.findElements(By.cssSelector("main tbody tr")).stream().anyMatch(e->{
-                var cells=e.findElements(By.tagName("td"));
-                return cells.size()>1&&cells.get(0).getText().equals(code)&&cells.get(1).getText().equals(name);
+            TestIds.rows(d).stream().anyMatch(e->{
+                var cells=TestIds.cells(e);
+                return cells.size()>1&&cells.get(0).equals(code)&&cells.get(1).equals(name);
             }));
     }
     private WebElement option(String name,String code){
@@ -49,9 +51,9 @@ public class EmployeeTrips extends Controls {
     public void request(Properties data,String prefix,String day,String displayDay){
         String code=data.getProperty(prefix+"code");
         fill("requests-filter-search-input",code);
-        wait.until(d->d.findElements(By.cssSelector("main tbody tr td:nth-child(2)")).isEmpty()||
-            d.findElements(By.cssSelector("main tbody tr")).stream().allMatch(e->e.getText().contains(code)));
-        assertFalse(driver.findElements(By.cssSelector("main tbody tr")).stream()
+        wait.until(d->TestIds.rows(d).isEmpty()||
+            TestIds.rows(d).stream().allMatch(e->e.getText().contains(code)));
+        assertFalse(TestIds.rows(driver).stream()
             .anyMatch(e->e.getText().contains(displayDay)&&e.getText().contains("To office")),
             "Existing request for this employee and day. Check it before retrying.");
         click("requests-add-toggle-button");
@@ -63,7 +65,7 @@ public class EmployeeTrips extends Controls {
         assertEquals(ready(REQ+"drop-input").getDomProperty("value"),"");
         click(REQ+"submit-button");
         wait.withMessage("Request did not appear in the company list").until(d->
-            d.findElements(By.cssSelector("main tbody tr")).stream().anyMatch(r->{
+            TestIds.rows(d).stream().anyMatch(r->{
                 String t=r.getText();
                 return t.contains(code)&&t.contains(displayDay)&&t.contains("To office")&&t.contains("09:00")&&t.contains("Requested");
             }));
@@ -71,12 +73,13 @@ public class EmployeeTrips extends Controls {
     }
     public void verify(String trip,String first,String second,String vehicle){
         fill("trips-search-input",trip);
-        WebElement row=wait.until(d->d.findElements(By.cssSelector("main tbody tr")).stream()
+        WebElement row=wait.until(d->TestIds.rows(d).stream()
             .filter(r->Arrays.asList(r.getText().split("\\s+")).contains(trip)&&r.getText().contains("Scheduled")).findFirst().orElse(null));
-        var expand=row.findElement(By.cssSelector("[data-testid^='trip-row-expand-']"));
+        var expand=row.findElement(TestIds.prefix("trip-row-expand-"));
+        String key=expand.getDomAttribute("data-testid").substring("trip-row-expand-".length());
         expand.click();
         wait.withMessage("Expected both employees and approved vehicle in the same trip").until(d->{
-            String detail=row.findElement(By.xpath("following-sibling::tr[1]")).getText();
+            String detail=d.findElement(id("trip-details-"+key)).getText();
             return detail.contains(first)&&detail.contains(second)&&detail.contains(vehicle)
                 &&detail.contains("pickup order (2)")&&detail.contains("To office");
         });

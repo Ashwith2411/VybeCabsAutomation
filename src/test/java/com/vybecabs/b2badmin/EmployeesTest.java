@@ -7,6 +7,7 @@ public class EmployeesTest extends PortalSession {
     public void TC_EMPLOYEES_001_show() {
         page.open("employees","Employees");
         page.show("employees-add-button");
+        page.showPrefix("employee-reveal-");
     }
     @Test(priority=2060, groups="read")
     public void TC_EMPLOYEES_002_show() {
@@ -57,7 +58,7 @@ public class EmployeesTest extends PortalSession {
     @Test(priority=2049, groups="read")
     public void TC_Employees_help() {
         page.open("employees","Employees");
-        new com.vybecabs.Controls(driver).expandAndRestore("[data-testid=how-it-works-toggle]");
+        new com.vybecabs.Controls(driver).expandAndRestore(com.vybecabs.TestIds.exact("how-it-works-toggle"));
     }
 }
 
