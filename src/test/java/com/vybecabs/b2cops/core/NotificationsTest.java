@@ -11,7 +11,7 @@ public class NotificationsTest extends BrowserSession {
     public void TC_NOTIFICATIONS_001() {
         ops.visit("/notifications");
         check("Notifications");
-        assertEquals(ops.select("option=All statuses", "Draft"), "Draft");
+        assertEquals(ops.select("notifications-status-select", "Draft"), "Draft");
         assertTrue(ops.contains("History"));
     }
 
@@ -19,8 +19,22 @@ public class NotificationsTest extends BrowserSession {
     public void TC_NOTIFICATIONS_002() {
         ops.visit("/notifications");
         check("Notifications");
-        ops.select("option=All statuses", "All statuses");
+        ops.select("notifications-status-select", "All statuses");
         NotificationsPage drafts = new NotificationsPage(driver);
+        try {
+            verifyDraft(drafts);
+        } catch (RuntimeException | AssertionError failure) {
+            // A failed draft can leave an overlay intercepting the next module.
+            try {
+                drafts.dismissOverlay();
+            } catch (RuntimeException cleanup) {
+                failure.addSuppressed(cleanup);
+            }
+            throw failure;
+        }
+    }
+
+    private void verifyDraft(NotificationsPage drafts) {
         String title = drafts.saveDraft();
         Reporter.log("QA draft " + title, true);
         assertTrue(drafts.hasStatus("Draft"));
