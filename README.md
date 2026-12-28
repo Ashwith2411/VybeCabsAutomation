@@ -138,3 +138,22 @@ Use the same backend as the console and designated test-only accounts. Run each 
 
 
 
+
+## Custom date ranges
+
+The default range covers the last seven calendar days in India, including today. Both endpoints count. The tests use the portal’s displayed business dates. To choose dates, use **Run Configurations → TestNG → Arguments → VM arguments** in Eclipse. For example, enter the following on one line.
+
+    -Ddate.from=2026-12-18 -Ddate.to=2026-12-24
+
+Use the same date for both values to check one day. Use ISO dates (YYYY-MM-DD). Reversed ranges fail before the filter changes. To run from Maven, use the following command.
+
+    mvn test "-Dtest=AllApplications" "-Ddate.from=2026-12-18" "-Ddate.to=2026-12-24"
+
+For focused checks, run B2C DateFilterTest, the B2B module methods ending in _dates or the report card tests. The B2C filter audit also exercises Custom range. The date tests restore the original fields and reselect the prior preset when the app exposes it.
+
+- **DATE PASS** means all inspected dates fell within the inclusive range. The console gives page and record counts and a breakdown by date. Days without records are omitted. This checks the dates returned by the portal. It does not establish that the backend returned every matching record.
+- **DATE CONTROL_ONLY** means the fields were verified, but there were no identifiable dated records to validate. For summary screens this leaves aggregate totals unverified.
+- **DATE NO_DATA** indicates an empty result message. No row dates were available.
+- **DATE MISMATCH** identifies an unreadable or out-of-range value. Missing test IDs on visible table data are reported as failures.
+
+The B2C detail file is target/date-filters.csv. All applications log date outcomes to the Eclipse console.

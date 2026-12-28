@@ -6,7 +6,7 @@ public class TripsTest extends PortalSession {
     @Test(priority=1190, groups="read")
     public void TC_TRIPS_001_dates() {
         page.open("trips","Trips");
-        page.dates("trips-input-l114","trips-input-l119");
+        page.dates("trips-input-sort-trips","trips-input-sort-trips-2");
     }
     @Test(priority=1200, groups="read")
     public void TC_TRIPS_002_options() {

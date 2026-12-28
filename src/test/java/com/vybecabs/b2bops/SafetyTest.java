@@ -6,7 +6,7 @@ public class SafetyTest extends PortalSession {
     @Test(priority=1310, groups="read")
     public void TC_SAFETY_001_dates() {
         page.open("safety","Safety & SOS");
-        page.dates("safety-input-l133","safety-input-l137");
+        page.dates("safety-input-from-date","safety-input-to-date");
     }
     @Test(priority=1320, groups="read")
     public void TC_SAFETY_002_text() {

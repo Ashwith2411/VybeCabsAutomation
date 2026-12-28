@@ -28,7 +28,7 @@ public class ReportsTest extends PortalSession {
     public void TC_REPORTS_openAllReports() {
         page.open("reports","Reports");
         com.vybecabs.Controls ui = new com.vybecabs.Controls(driver);
-        ui.reports("reports-report-card-button-open","reports-report-detail-modal-modal-l15-close","reports-real-report-view-input-l176","reports-real-report-view-input-l180","b2bops-Report");
+        ui.reports("report-open-","reports-report-detail-modal-modal-l15-close","reports-real-report-view-input-from-date","reports-real-report-view-input-to-date","b2bops-Report");
     }
 }
 
