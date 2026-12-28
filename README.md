@@ -1,5 +1,9 @@
 # VybeCabsAutomation
 
+## Test ID requirements
+
+See the [developer checklist](Test-ID-checklist.html) or [CSV](Test-ID-checklist.csv). All explicit Selenium selectors use data-testid. All three portals use test IDs for login. Tests requiring new table, form and planning IDs may fail or skip until the frontend exposes them. Control inventories include only tagged elements. The browser audit for the checklist was separate from the automated test runs.
+
 On a new checkout, copy login.properties.example to login.local.properties beside pom.xml. Enter the authorized test phones, OTP and HTTPS portal URLs. Use a trailing slash for B2C and omit it for B2B. Environment variables such as VYBE_B2BADMIN_PHONE and VYBE_OTP override the file. Use Java 17 or later, Maven and Chrome.
 
 In Eclipse, refresh the project and open **src/test/java → com.vybecabs → AllApplications.java**. Choose **Run As → TestNG Test**. Maven users can run `mvn test -Dtest=AllApplications`. The launcher runs B2C Ops, B2B Ops, B2B Admin and then Company to trip sequentially. Each run has its own TestNG report in target/portals. No testng.xml is needed.

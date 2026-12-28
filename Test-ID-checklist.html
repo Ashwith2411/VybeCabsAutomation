@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vybe Cabs | Test ID checklist</title>
+<style>body{font:15px/1.5 system-ui;color:#152945;background:#f5f8fc;margin:3vw}h1{line-height:1.1;font-size:34px;margin:12px 0}p{max-width:940px}header{color:#146c62;font-weight:700;letter-spacing:2px}section{padding:16px;background:#e0f5f0;border-left:4px solid #147667}input,select,button{background:white;color:inherit;padding:10px 12px;border:1px solid #bacbdc;border-radius:6px;margin:5px 6px 5px 0}nav{margin:17px 0}table{border-collapse:collapse;width:100%;background:white;font-size:13px}td,th{padding:10px;border-bottom:1px solid #e0e6ef;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#193352;color:white;position:sticky;top:0}td:nth-child(6),td:nth-child(7),code{font:13px/1.5 Consolas,monospace}td:last-child{color:#006657;font-weight:bold;width:21%}td:nth-child(6){width:19%}tr:hover{background:#f2f7fc}td:first-child,td:nth-child(2){white-space:nowrap}output{font-weight:bold}article{overflow:auto;max-height:72vh}@media print{nav{display:none}article{max-height:none;overflow:visible}th{position:static;background:white;color:black}tr{break-inside:avoid}}</style>
+<header>VYBE CABS &nbsp; / &nbsp; FRONTEND QA</header><h1>Test ID checklist</h1>
+<p><b>100 missing ID requests · 57 repeated ID requests · 3 to verify</b><br>Each row covers one control or a repeated pattern. Counts include shared elements and tables. The review covered all three portals and selected dialogs. Hidden states and other account roles may expose additional controls.</p>
+<section><b>Start with B2C Ops login</b><br>Put <code>data-testid="login-phone-input"</code> on the phone input and <code>data-testid="login-otp-input"</code> on the OTP input. Keep the working Send code and Sign in button IDs. Both B2B portals already have these input IDs.</section>
+<p>Use the proposed ID on the interactive element itself. Replace braces with a stable key, never a display name, phone number, line number or current list position. For a table with just one dataset, omit the table key if the result is still unique. Tag the actual <code>tr</code> and <code>th</code>. Keep the expansion button and details keyed to the same trip.</p>
+<p><b>P0</b> blocks login or driver assignment. <b>P1</b> affects module checks. <b>P2</b> improves stability. For repeated controls that already work within a parent row, coordinate ID renames with QA. Keep their existing IDs until both sides migrate. The ten Trip Planning chip replacements are already expected by the updated tests. The Admin Clear button already has <code>requests-status-clear-button</code>.</p>
+<nav><input id="q" placeholder="Search module, control or ID" aria-label="Search"><select id="app" aria-label="Portal"><option value="">All portals</option><option>B2C Ops</option><option>B2B Ops</option><option>B2B Admin</option></select><select id="issue" aria-label="Finding"><option value="">All findings</option><option>Missing</option><option>Repeated</option><option>Verify</option></select><select id="pri" aria-label="Priority"><option value="">All priorities</option><option>P0</option><option>P1</option><option>P2</option></select><button onclick="window.print()">Print selection</button><output id="count">160 items</output></nav>
+<article><table><thead><tr><th>Priority</th><th>Portal</th><th>Module or route</th><th>Control</th><th>Finding</th><th>Existing data-testid</th><th>Proposed data-testid</th></tr></thead><tbody><tr><td>P0</td><td>B2C Ops</td><td>Login /</td><td>Phone number</td><td>Missing</td><td>—</td><td>login-phone-input</td></tr>
+<tr><td>P0</td><td>B2C Ops</td><td>Login /</td><td>OTP / Code</td><td>Missing</td><td>—</td><td>login-otp-input</td></tr>
+<tr><td>P0</td><td>B2B Ops</td><td>/requirements → Find available drivers</td><td>Available driver row (tr) with registration and driver radio</td><td>Missing</td><td>—</td><td>available-driver-row-{driverId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Login /</td><td>Use a different number</td><td>Missing</td><td>—</td><td>login-change-number</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Quick Ride</td><td>Missing</td><td>—</td><td>home-quick-ride</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>B2C ETS</td><td>Missing</td><td>—</td><td>home-b2c-ets</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Rides active</td><td>Missing</td><td>—</td><td>home-rides-active</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Drivers online</td><td>Missing</td><td>—</td><td>home-drivers-online</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Pending ETS requests</td><td>Missing</td><td>—</td><td>home-pending-ets-requests</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Open support tickets</td><td>Missing</td><td>—</td><td>home-open-support-tickets</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Home /</td><td>Active SOS</td><td>Missing</td><td>—</td><td>home-active-sos</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers /drivers</td><td>Search drivers</td><td>Missing</td><td>—</td><td>drivers-search-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers /drivers</td><td>Verification state</td><td>Missing</td><td>—</td><td>drivers-verification-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers /drivers</td><td>Driver live status</td><td>Missing</td><td>—</td><td>drivers-live-status-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers /drivers</td><td>Sort drivers</td><td>Missing</td><td>—</td><td>drivers-sort-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Title (Weekend offer)</td><td>Missing</td><td>—</td><td>notifications-title-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Message</td><td>Missing</td><td>—</td><td>notifications-message-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Audience (All riders)</td><td>Missing</td><td>—</td><td>notifications-audience-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Send Now mode</td><td>Missing</td><td>—</td><td>notifications-mode-now</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Schedule mode</td><td>Missing</td><td>—</td><td>notifications-mode-schedule</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Scheduled date and time</td><td>Missing</td><td>—</td><td>notifications-schedule-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Send now action</td><td>Missing</td><td>—</td><td>notifications-send-button</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>History status filter</td><td>Missing</td><td>—</td><td>notifications-status-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Support /support</td><td>Search tickets</td><td>Missing</td><td>—</td><td>support-search-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Trip history /ets/history</td><td>Search trip history</td><td>Missing</td><td>—</td><td>trip-history-search-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Trip history /ets/history</td><td>Plan</td><td>Missing</td><td>—</td><td>trip-history-plan-select</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Trip history /ets/history</td><td>From date</td><td>Missing</td><td>—</td><td>trip-history-from-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Trip history /ets/history</td><td>To date</td><td>Missing</td><td>—</td><td>trip-history-to-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Skipped rides /ets/skipped</td><td>Search skipped rides</td><td>Missing</td><td>—</td><td>skipped-rides-search-input</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/revenue</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>revenue-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/revenue</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>revenue-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/riders</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>riders-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/riders</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>riders-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/drivers</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>drivers-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/drivers</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>drivers-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/drivers/applications</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>drivers-applications-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/drivers/applications</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>drivers-applications-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/coupons</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>coupons-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/coupons</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>coupons-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/notifications</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>notifications-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/notifications</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>notifications-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/support</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>support-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/support</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>support-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>quick-ride-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>quick-ride-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/unsatisfied</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>quick-ride-unsatisfied-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/unsatisfied</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>quick-ride-unsatisfied-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/broadcast</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>quick-ride-broadcast-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/broadcast</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>quick-ride-broadcast-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/ratings</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>quick-ride-ratings-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/ratings</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>quick-ride-ratings-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/revenue</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>quick-ride-revenue-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/quick-ride/revenue</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>quick-ride-revenue-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/rides</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>rides-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/rides</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>rides-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>ets-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>ets-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/plan</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>ets-plan-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/plan</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>ets-plan-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/history</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>ets-history-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/history</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>ets-history-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/revenue</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>ets-revenue-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>/ets/revenue</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>ets-revenue-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Profile photo file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-profile-photo</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Aadhaar front file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-aadhaar-front</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Aadhaar back file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-aadhaar-back</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Driving licence front file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-driving-licence-front</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Driving licence back file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-driving-licence-back</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>RC front file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-rc-front</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>RC back file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-rc-back</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Insurance file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-insurance</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>PUC file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-puc</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Permit file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-permit</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Drivers → Add driver</td><td>Bank proof file input</td><td>Repeated</td><td>drivers-driver-manual-onboard-page-input-01</td><td>driver-upload-bank-proof</td></tr>
+<tr><td>P1</td><td>B2C Ops</td><td>Notifications /notifications</td><td>Draft cancellation dialog (no cancellation attempted)</td><td>Verify</td><td>—</td><td>confirm-dialog</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/clients</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>clients-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/clients</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>clients-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/drivers</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>drivers-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/drivers</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>drivers-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/drivers/applications</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>drivers-applications-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/drivers/applications</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>drivers-applications-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/requirements</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>requirements-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/requirements</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>requirements-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/trips</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>trips-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/trips</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>trips-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/employees</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>employees-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/employees</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>employees-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/vehicles</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>vehicles-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>/vehicles</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>vehicles-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Morning</td><td>Repeated</td><td>requirements-requirements-list-button-l192</td><td>requirements-time-chip-morning</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Afternoon</td><td>Repeated</td><td>requirements-requirements-list-button-l192</td><td>requirements-time-chip-afternoon</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Evening</td><td>Repeated</td><td>requirements-requirements-list-button-l192</td><td>requirements-time-chip-evening</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Night</td><td>Repeated</td><td>requirements-requirements-list-button-l192</td><td>requirements-time-chip-night</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Not planned yet</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-unplanned</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Couldn't be planned</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-failed</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Planned</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-planned</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Completed</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-completed</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>No show</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-no-show</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Trip Planning /requirements</td><td>Cancelled</td><td>Repeated</td><td>requirements-requirements-list-button-l207</td><td>requirements-status-chip-cancelled</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Profile photo file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-profile-photo</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Aadhaar front file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-aadhaar-front</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Aadhaar back file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-aadhaar-back</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Driving licence front file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-driving-licence-front</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Driving licence back file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-driving-licence-back</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>RC front file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-rc-front</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>RC back file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-rc-back</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Insurance file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-insurance</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>PUC file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-puc</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Permit file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-permit</td></tr>
+<tr><td>P1</td><td>B2B Ops</td><td>Drivers → Add driver</td><td>Bank proof file input</td><td>Repeated</td><td>drivers-input-l325</td><td>driver-upload-bank-proof</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/employees</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>employees-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/employees</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>employees-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/data-imports</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>data-imports-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/data-imports</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>data-imports-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/trips</td><td>Result row (tr)</td><td>Missing</td><td>—</td><td>trips-{tableKey}-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/trips</td><td>Column heading (th)</td><td>Missing</td><td>—</td><td>trips-{tableKey}-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/fleet</td><td>Column heading (th). Keep existing fleet-row IDs</td><td>Missing</td><td>—</td><td>fleet-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>Dashboard /</td><td>Service performance table heading (th)</td><td>Missing</td><td>—</td><td>performance-header-{columnKey}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>Dashboard /</td><td>Service performance body row (tr)</td><td>Verify</td><td>—</td><td>performance-row-{recordId}</td></tr>
+<tr><td>P1</td><td>B2B Admin</td><td>/trips</td><td>Expanded trip detail container. Use the trip-row-expand suffix</td><td>Missing</td><td>—</td><td>trip-details-{tripId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Login /</td><td>Login heading</td><td>Missing</td><td>—</td><td>login-title</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Login /</td><td>Error message after failed Send code</td><td>Missing</td><td>—</td><td>login-error</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Login /</td><td>Sign-in form</td><td>Missing</td><td>—</td><td>login-form</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Shared page toolbar</td><td>Refresh where displayed</td><td>Missing</td><td>—</td><td>page-header-refresh-button</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Modules with a page heading</td><td>Main heading</td><td>Missing</td><td>—</td><td>page-title</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>Navigation</td><td>Sidebar links incl. multiple Revenue links</td><td>Repeated</td><td>layout-sidebar-link-02</td><td>sidebar-nav-{routeKey}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/drivers/applications</td><td>Review action</td><td>Repeated</td><td>drivers-driver-applications-page-button-04</td><td>application-review-{applicationId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/coupons</td><td>Coupon row action 04</td><td>Repeated</td><td>coupons-coupons-page-button-04</td><td>coupon-{action}-{couponId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/coupons</td><td>Coupon row action 06</td><td>Repeated</td><td>coupons-coupons-page-button-06</td><td>coupon-{action}-{couponId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/notifications</td><td>Cancel draft</td><td>Repeated</td><td>notifications-notifications-page-button-05</td><td>notification-cancel-{notificationId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/support</td><td>Queue tabs</td><td>Repeated</td><td>support-support-tickets-page-button-01</td><td>support-queue-{queueKey}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/ets</td><td>Open subscription</td><td>Repeated</td><td>ets-ets-page-button-06</td><td>subscription-open-{subscriptionId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/ets/requests</td><td>Request action</td><td>Repeated</td><td>ets-ets-requests-page-button-02</td><td>ets-request-{action}-{requestId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/ets/plan</td><td>Plan selection</td><td>Repeated</td><td>ets-plan-trips-page-input-02</td><td>plan-select-{recordId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/ets/plan</td><td>Plan action 14</td><td>Repeated</td><td>ets-plan-trips-page-button-14</td><td>plan-{action}-{recordId}</td></tr>
+<tr><td>P2</td><td>B2C Ops</td><td>/ets/plan</td><td>Plan action 17</td><td>Repeated</td><td>ets-plan-trips-page-button-17</td><td>plan-{action}-{recordId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Login /login</td><td>Login heading</td><td>Missing</td><td>—</td><td>login-title</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Login /login</td><td>Error message after failed Send code</td><td>Missing</td><td>—</td><td>login-error</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Login /login</td><td>Sign-in form</td><td>Missing</td><td>—</td><td>login-form</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Shared page toolbar</td><td>Refresh where displayed</td><td>Missing</td><td>—</td><td>page-header-refresh-button</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Modules with a page heading</td><td>Main heading</td><td>Missing</td><td>—</td><td>page-title</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/dashboard</td><td>Company card</td><td>Repeated</td><td>clients-client-card-button-l8</td><td>client-card-{companyId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/clients</td><td>Edit company</td><td>Repeated</td><td>clients-button-edit</td><td>company-edit-{companyId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/clients</td><td>Edit pricing</td><td>Repeated</td><td>clients-button-edit-pricing</td><td>company-pricing-{companyId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/drivers</td><td>Open driver</td><td>Repeated</td><td>drivers-button-open</td><td>driver-open-{driverId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/drivers</td><td>Revoke</td><td>Repeated</td><td>drivers-button-revoke</td><td>driver-revoke-{driverId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/drivers/applications</td><td>Review</td><td>Repeated</td><td>drivers-button-review</td><td>application-review-{applicationId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/requirements</td><td>Request checkbox</td><td>Repeated</td><td>requirements-requirements-list-input-l285</td><td>request-select-{requestId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/requirements</td><td>Cancel request</td><td>Repeated</td><td>requirements-requirements-list-button-cancel</td><td>request-cancel-{requestId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/requirements</td><td>Driver radio</td><td>Repeated</td><td>requirements-manual-tab-input-manual-driver</td><td>driver-select-{driverId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/trips</td><td>Trip details toggle</td><td>Repeated</td><td>trips-trip-row-button-l44</td><td>trip-expand-{tripId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/live-operations</td><td>Summary controls</td><td>Repeated</td><td>live-operations-operations-summary-panel-button-l143</td><td>live-summary-{metricKey}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/employees</td><td>Reveal contact</td><td>Repeated</td><td>app-reveal-contact-button-l47</td><td>employee-reveal-{employeeId}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>/reports</td><td>Open report</td><td>Repeated</td><td>reports-report-card-button-open</td><td>report-open-{reportKey}</td></tr>
+<tr><td>P2</td><td>B2B Ops</td><td>Companies → Pricing</td><td>Rate field when multiple slabs are created</td><td>Verify</td><td>clients-slab-pricing-fields-input-l255</td><td>company-slab-rate-{slabNumber}</td></tr>
+<tr><td>P2</td><td>B2B Admin</td><td>Login /login</td><td>Login heading</td><td>Missing</td><td>—</td><td>login-title</td></tr>
+<tr><td>P2</td><td>B2B Admin</td><td>Login /login</td><td>Error message after failed Send code</td><td>Missing</td><td>—</td><td>login-error</td></tr>
+<tr><td>P2</td><td>B2B Admin</td><td>Login /login</td><td>Sign-in form</td><td>Missing</td><td>—</td><td>login-form</td></tr>
+<tr><td>P2</td><td>B2B Admin</td><td>Modules with a page heading</td><td>Main heading</td><td>Missing</td><td>—</td><td>page-title</td></tr>
+<tr><td>P2</td><td>B2B Admin</td><td>/employees</td><td>Show phone and email</td><td>Repeated</td><td>reveal-contact-revealEmployeeContact</td><td>employee-reveal-{employeeId}</td></tr></tbody></table></article>
+<script>const el=id=>document.getElementById(id);function filter(){let n=0;for(const row of document.querySelectorAll('tbody tr')){row.hidden=!(row.textContent.toLowerCase().includes(el('q').value.trim().toLowerCase())&&[['app',1],['issue',4],['pri',0]].every(([id,i])=>!el(id).value||el(id).value===row.cells[i].textContent));if(!row.hidden)n++}el('count').value=n+' items'}document.querySelector('nav').addEventListener('input',filter)</script></html>
