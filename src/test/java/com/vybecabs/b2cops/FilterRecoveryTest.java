@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops;
 
+import com.vybecabs.TestIds;
+
 import java.nio.file.*;
 import java.util.*;
 import java.time.Duration;
@@ -28,23 +30,14 @@ public class FilterRecoveryTest extends BrowserSession {
     }
 
     private Select control(String id) {
-        return new Select(driver.findElement(By.cssSelector("main select[data-testid='"+id+"']")));
+        return new Select(driver.findElement(TestIds.exact(id)));
     }
 
-    @SuppressWarnings("unchecked")
     private List<String> cells(String name, int part) {
-        return (List<String>) ((JavascriptExecutor)driver).executeScript("""
-            const [name,part]=arguments;
-            for(const table of document.querySelectorAll('main table')){
-              if(!table.getClientRects().length) continue;
-              const index=Array.from(table.querySelectorAll('thead th')).findIndex(h=>h.innerText.trim().toUpperCase()===name);
-              if(index<0) continue;
-              return Array.from(table.querySelectorAll('tbody tr'))
-                .filter(r=>r.cells.length>1 && r.getClientRects().length)
-                .map(r=>r.cells[index].innerText.trim().split('\\n').at(part).split(' · ')[0].trim());
-            }
-            return null;
-            """,name,part);
+        return TestIds.column(driver,name).stream().map(value -> {
+            String[] lines=value.split("\\R");
+            return lines[part<0 ? lines.length-1 : part].split(" · ")[0].strip();
+        }).toList();
     }
 
     private void verify(String module,String id,String column,int part,List<String> requested) throws Exception {
@@ -57,7 +50,7 @@ public class FilterRecoveryTest extends BrowserSession {
                 long earliest=System.nanoTime()+Duration.ofMillis(900).toNanos();
                 new WebDriverWait(driver,Duration.ofSeconds(30)).until(d->System.nanoTime()>earliest &&
                     control(id).getFirstSelectedOption().getText().equals(label) &&
-                    d.findElement(By.xpath("//main//button[normalize-space(.)='Refresh']")).isEnabled());
+                    TestIds.settled(d));
                 var values=cells(column,part);
                 if(values==null || values.isEmpty()){
                     result="NO_DATA"; detail="No visible values in "+column;

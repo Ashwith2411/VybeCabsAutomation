@@ -9,14 +9,14 @@ public class DriversTest extends BrowserSession {
     public void TC_DRIVERS_001() {
         ops.visit("/drivers");
         check("Drivers");
-        assertEquals(ops.select("option=All verification states", "Verified"), "Verified");
+        assertEquals(ops.select("drivers-verification-select", "Verified"), "Verified");
     }
 
     @Test(priority=100, groups = "read", description = "Drivers - Search for a missing record and clear the search")
     public void TC_DRIVERS_002() {
         ops.visit("/drivers");
         check("Drivers");
-        ops.searchAndClear("drivers", "No drivers match your filters.");
+        ops.searchAndClear("drivers-search-input", "No drivers match your filters.");
     }
 
     @Test(priority=110, groups = "read", description = "Drivers - Preview driver registration and go back")

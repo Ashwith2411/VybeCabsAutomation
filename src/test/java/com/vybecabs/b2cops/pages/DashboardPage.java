@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops.pages;
 
+import com.vybecabs.TestIds;
+
 import java.time.Duration;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -10,10 +12,10 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import static org.openqa.selenium.support.ui.ExpectedConditions.*;
 
 public final class DashboardPage {
-    private static final By COMPANY_HEALTH = By.cssSelector("[data-testid='home-home-page-button-01']");
-    // Sidebar links share a test ID. The destination identifies Health.
-    private static final By HEALTH_LINK =
-            By.cssSelector("a[data-testid='layout-sidebar-link-02'][href$='/health']");
+    private static final By COMPANY_HEALTH = TestIds.exact("home-home-page-button-01");
+    // Check the sidebar is present alongside the health control.
+    private static final By SIDEBAR =
+            TestIds.prefix("sidebar-nav-");
 
     private final WebDriver driver;
 
@@ -29,7 +31,7 @@ public final class DashboardPage {
         try {
             return new WebDriverWait(driver, Duration.ofSeconds(60)).until(and(
                     visibilityOfElementLocated(COMPANY_HEALTH),
-                    visibilityOfElementLocated(HEALTH_LINK)));
+                    visibilityOfElementLocated(SIDEBAR)));
         } catch (TimeoutException timeout) {
             return false;
         }

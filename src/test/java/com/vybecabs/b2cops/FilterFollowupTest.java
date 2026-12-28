@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops;
 
+import com.vybecabs.TestIds;
+
 import java.io.IOException;
 import java.nio.file.*;
 import java.time.Duration;
@@ -25,7 +27,7 @@ public class FilterFollowupTest extends BrowserSession {
         int failures = 0;
         for (String[] test : CASES) {
             ops.visit(test[0]);
-            By selector = By.cssSelector("[data-testid='" + test[1] + "']");
+            By selector = TestIds.exact(test[1]);
             WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(25));
             WebElement control = wait.until(d -> d.findElement(selector));
             String original = new Select(control).getFirstSelectedOption().getText();
@@ -37,8 +39,7 @@ public class FilterFollowupTest extends BrowserSession {
                 try {
                     wait.until(d -> {
                         if (System.nanoTime() < earliest) return false;
-                        var refresh = d.findElements(By.xpath("//main//button[normalize-space(.)='Refresh']"));
-                        if (!refresh.isEmpty() && !refresh.get(0).isEnabled()) return false;
+                        if (!TestIds.settled(d)) return false;
                         List<String> values = statuses();
                         return values.isEmpty() || values.stream().allMatch(v -> matches(v, test[2]));
                     });
@@ -55,7 +56,11 @@ public class FilterFollowupTest extends BrowserSession {
             Files.writeString(output, csv(test[0]) + "," + csv(test[2]) + "," + csv(result) + "," +
                 csv(String.join(" | ", new LinkedHashSet<>(statuses))) + System.lineSeparator(),
                 StandardOpenOption.APPEND);
-            if (result.equals("UNCONFIRMED")) failures++;
+            if (result.equals("UNCONFIRMED")) {
+                com.vybecabs.ConsoleReasons.check(result, test[0], test[1], test[2],
+                    "Displayed statuses - " + String.join(" | ", new LinkedHashSet<>(statuses)));
+                failures++;
+            }
         }
         Assert.assertEquals(failures, 0, "Review target/filter-followup.csv");
     }
@@ -67,19 +72,7 @@ public class FilterFollowupTest extends BrowserSession {
     }
 
     private List<String> statuses() {
-        List<String> values = new ArrayList<>();
-        for (WebElement table : driver.findElements(By.cssSelector("main table"))) {
-            var headers = table.findElements(By.cssSelector("thead th"));
-            for (int i = 0; i < headers.size(); i++) {
-                if (!headers.get(i).getText().strip().equalsIgnoreCase("STATUS")) continue;
-                for (WebElement row : table.findElements(By.cssSelector("tbody tr"))) {
-                    var cells = row.findElements(By.tagName("td"));
-                    if (row.isDisplayed() && cells.size() == headers.size())
-                        values.add(cells.get(i).getText());
-                }
-            }
-        }
-        return values;
+        return TestIds.column(driver,"STATUS");
     }
 
     private String csv(String value) {

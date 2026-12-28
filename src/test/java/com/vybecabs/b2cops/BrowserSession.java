@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops;
 
+import com.vybecabs.TestIds;
+
 import com.vybecabs.b2cops.pages.*;
 import java.time.Duration;
 import org.openqa.selenium.*;
@@ -39,7 +41,7 @@ public abstract class BrowserSession {
             try {
                 new WebDriverWait(driver, Duration.ofSeconds(30)).until(d ->
                     login.isFormPresent() || !d.findElements(
-                        By.cssSelector("a[data-testid='layout-sidebar-link-02']")).isEmpty());
+                        TestIds.prefix("sidebar-nav-")).isEmpty());
                 ready = true;
             } catch (TimeoutException timeout) {
                 Reporter.log("Application did not render on startup attempt " + attempt, true);
@@ -85,7 +87,7 @@ public abstract class BrowserSession {
         // Observe the session in place. Navigation belongs to the test.
         LoginPage login = new LoginPage(driver, SITE);
         new WebDriverWait(driver, Duration.ofSeconds(45)).until(d -> login.isFormPresent() || !d.findElements(
-                        By.cssSelector("a[data-testid='layout-sidebar-link-02']")).isEmpty());
+                        TestIds.prefix("sidebar-nav-")).isEmpty());
         if (login.isFormPresent()) authenticate();
         ops = new OperationsPage(driver);
     }

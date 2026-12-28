@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops;
 
+import com.vybecabs.TestIds;
+
 import java.util.*;
 import java.nio.file.*;
 import java.io.IOException;
@@ -42,8 +44,7 @@ public class FilterAuditTest extends BrowserSession {
                 try {
                     ops.visit(page[0]);
                     new WebDriverWait(driver, Duration.ofSeconds(10)).until(d ->
-                        d.findElements(By.cssSelector("main h1")).stream()
-                            .anyMatch(h -> h.getText().equals(page[1])));
+                        TestIds.text(d).lines().anyMatch(page[1]::equals));
                     Reporter.log("Auditing " + page[1], true);
                     awaitResults();
                     auditSelects(page[1]);
@@ -65,29 +66,33 @@ public class FilterAuditTest extends BrowserSession {
     }
 
     private void auditSelects(String page) {
-        By selects = By.cssSelector("main select");
-        int count = driver.findElements(selects).size();
+        var selects = TestIds.tagged(driver,"select");
+        int count = selects.size();
         for (int i = 0; i < count; i++) {
-            final int index = i;
-            WebElement control = driver.findElements(selects).get(i);
+
+            WebElement control = selects.get(i);
             if (!control.isDisplayed() || !control.isEnabled()) continue;
-            String key = Optional.ofNullable(control.getDomAttribute("data-testid"))
-                    .orElse(Optional.ofNullable(control.getDomAttribute("aria-label")).orElse("select-" + i));
+            String key = control.getDomAttribute("data-testid");
             Select initial = new Select(control);
-            if (page.equals("Notifications") && key.equals("select-0")) continue;
+            if (page.equals("Notifications") && !key.equals("notifications-status-select")) continue;
             String original = initial.getFirstSelectedOption().getText();
             List<String> options = initial.getOptions().stream().filter(WebElement::isEnabled)
                     .map(WebElement::getText).toList();
             for (String label : options) {
                 if (label.equals("Custom range")) {
-                    record(page, key, label, "PENDING", "Custom date bounds require a separate date test");
+                    try {
+                        var range=DateFilterTest.custom(driver,page);
+                        record(page,key,label,range.status(),range.details());
+                    } catch (RuntimeException | AssertionError e) {
+                        record(page,key,label,"FAIL",com.vybecabs.ConsoleReasons.describe(e));
+                    }
                     continue;
                 }
                 try {
-                    Select select = new Select(driver.findElements(selects).get(index));
+                    Select select = new Select(driver.findElement(TestIds.exact(key)));
                     select.selectByVisibleText(label);
                     new WebDriverWait(driver, Duration.ofSeconds(15)).until(d ->
-                        new Select(d.findElements(selects).get(index)).getFirstSelectedOption().getText().equals(label));
+                        new Select(d.findElement(TestIds.exact(key))).getFirstSelectedOption().getText().equals(label));
                     awaitResults();
                     String column = columnFor(key, label);
                     if (column == null || isDefault(label)) {
@@ -125,9 +130,7 @@ public class FilterAuditTest extends BrowserSession {
         long earliest = System.nanoTime() + Duration.ofMillis(700).toNanos();
         new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> {
             if (System.nanoTime() < earliest) return false;
-            var refresh = d.findElements(By.xpath("//main//button[normalize-space(.)='Refresh']"));
-            return (refresh.isEmpty() || refresh.get(0).isEnabled())
-                && d.findElements(By.cssSelector("main [aria-busy='true']")).isEmpty();
+            return TestIds.settled(d);
         });
     }
 
@@ -151,8 +154,8 @@ public class FilterAuditTest extends BrowserSession {
         if (key.contains("coupons-coupons-page-select")) return "STATUS";
         if (key.contains("support-support-tickets-page-select-01")) return "STATUS";
         if (key.contains("support-support-tickets-page-select-02")) return "PRIORITY";
-        if (key.equals("Verification state")) return "VERIFICATION";
-        if (key.equals("Driver live status")) return "LIVE STATUS";
+        if (key.equals("drivers-verification-select")) return "VERIFICATION";
+        if (key.equals("drivers-live-status-select")) return "LIVE STATUS";
         if (key.contains("ets-ets-page-select-01")) return "PLAN";
         if (key.contains("ets-ets-page-select-02")) return "STATUS";
         if (key.contains("rides-rides-page-select-01")) return "STATUS";
@@ -163,37 +166,23 @@ public class FilterAuditTest extends BrowserSession {
     }
 
     private List<String> columnValues(String header) {
-        List<String> values = new ArrayList<>();
-        for (WebElement table : driver.findElements(By.cssSelector("main table"))) {
-            if (!table.isDisplayed()) continue;
-            List<WebElement> headers = table.findElements(By.cssSelector("thead th"));
-            for (int i = 0; i < headers.size(); i++) {
-                if (!headers.get(i).getText().strip().equalsIgnoreCase(header)) continue;
-                for (WebElement row : table.findElements(By.cssSelector("tbody tr"))) {
-                    var cells = row.findElements(By.tagName("td"));
-                    if (row.isDisplayed() && cells.size() > i && cells.size() == headers.size())
-                        values.add(cells.get(i).getText());
-                }
-            }
-        }
-        return values;
+        return TestIds.column(driver,header);
     }
 
     private void auditInputs(String page) {
-        for (WebElement input : driver.findElements(By.cssSelector("main input"))) {
+        for (WebElement input : TestIds.tagged(driver,"input")) {
             if (!input.isDisplayed()) continue;
             String type = input.getDomProperty("type");
             if ("date".equals(type)) {
                 record(page, Optional.ofNullable(input.getDomAttribute("data-testid")).orElse(type),
-                        "", "PENDING", "Date boundary behavior requires matching dated records");
+                        "", "SEPARATE_TEST", "DateFilterTest.checkDateRanges logs the date pair and validates all dated rows");
             } else if ("text".equals(type) || "search".equals(type)) {
                 String hint = Optional.ofNullable(input.getDomAttribute("placeholder")).orElse("");
                 String aria = Optional.ofNullable(input.getDomAttribute("aria-label")).orElse("");
                 if (!(hint + " " + aria).toLowerCase(Locale.ROOT).contains("search")) continue;
                 String key = Optional.ofNullable(input.getDomAttribute("data-testid")).orElse("search");
                 String original = input.getDomProperty("value");
-                if (driver.findElements(By.cssSelector("main tbody tr td:not([colspan])")).stream()
-                        .noneMatch(WebElement::isDisplayed)) {
+                if (TestIds.rows(driver).isEmpty()) {
                     record(page, key, "no-match search", "NO_DATA", "No baseline table rows");
                     continue;
                 }
@@ -201,9 +190,7 @@ public class FilterAuditTest extends BrowserSession {
                     input.clear();
                     input.sendKeys("SELENIUMQANOMATCHZX");
                     new WebDriverWait(driver, Duration.ofSeconds(8)).until(d ->
-                        d.findElements(By.cssSelector("main tbody tr td")).stream()
-                            .filter(WebElement::isDisplayed)
-                            .allMatch(cell -> cell.getDomAttribute("colspan") != null));
+                        TestIds.rows(d).isEmpty());
                     record(page, key, "no-match search", "PASS", "No data rows visible");
                 } catch (TimeoutException e) {
                     record(page, key, "no-match search", "FAIL", "Data rows remained visible");

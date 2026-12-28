@@ -1,5 +1,7 @@
 package com.vybecabs.b2cops.pages;
 
+import com.vybecabs.TestIds;
+
 import java.net.URI;
 import java.time.Duration;
 import org.openqa.selenium.*;
@@ -21,7 +23,7 @@ public class OperationsPage {
     }
 
     protected static By id(String key) {
-        return By.cssSelector("[data-testid='" + key + "']");
+        return TestIds.exact(key);
     }
 
     protected WebElement ready(By by) {
@@ -31,8 +33,9 @@ public class OperationsPage {
     public void visit(String path) {
         URI current = URI.create(driver.getCurrentUrl());
         if (current.getPath().equals(path)) return;
-        By link = By.cssSelector("a[data-testid='layout-sidebar-link-02'][href='" + path + "']");
-        var visible = driver.findElements(link).stream().filter(WebElement::isDisplayed).findFirst();
+        By link = TestIds.prefix("sidebar-nav-");
+        var visible = driver.findElements(link).stream().filter(WebElement::isDisplayed)
+            .filter(e -> path.equals(e.getDomAttribute("href"))).findFirst();
         if (visible.isPresent()) {
             visible.get().click();
         } else {
@@ -43,25 +46,23 @@ public class OperationsPage {
     }
 
     public String heading(String expected) {
-        By title = By.cssSelector("main h1");
-        wait.until(d -> d.findElement(title).getText().equals(expected));
+        wait.withMessage("Expected heading " + expected).until(d -> TestIds.text(d).lines().anyMatch(expected::equals));
         loaded();
-        return driver.findElement(title).getText();
+        return TestIds.text(driver).lines().filter(expected::equals).findFirst().orElseThrow();
     }
 
     public void loaded() {
-        ready(By.xpath("//main//button[normalize-space(.)='Refresh']"));
-        wait.until(invisibilityOfElementLocated(By.cssSelector("main [aria-busy='true']")));
+        wait.until(TestIds::settled);
     }
+
+    public void clickFirst(String prefix) { ready(TestIds.prefix(prefix)).click(); }
 
     public void click(String testId) {
         ready(id(testId)).click();
     }
 
     public String select(String key, String label) {
-        By locator = key.startsWith("option=")
-                ? By.xpath("//main//select[option[normalize-space(.)='" + key.substring(7) + "']]")
-                : id(key);
+        By locator = id(key);
         new Select(ready(locator)).selectByVisibleText(label);
         wait.until(d -> new Select(d.findElement(locator)).getFirstSelectedOption().getText().equals(label));
         loaded();
@@ -69,38 +70,39 @@ public class OperationsPage {
     }
 
     public boolean contains(String text) {
-        return wait.until(d -> d.findElement(By.tagName("main")).getText().contains(text));
+        return wait.until(d -> TestIds.text(d).contains(text));
     }
 
     public void openSubscription() {
-        WebElement open = ready(id("ets-ets-page-button-06"));
-        String rider = open.findElement(By.xpath("./ancestor::tr/td[1]")).getText().lines()
-                .filter(line -> !line.isBlank()).findFirst().orElseThrow().strip();
+        WebElement open = ready(TestIds.prefix("ets-ets-page-button-06-"));
+        String rider = TestIds.rows(driver).stream()
+                .filter(r -> r.findElements(TestIds.prefix("ets-ets-page-button-06-")).contains(open))
+                .map(r -> TestIds.cells(r).get(0).lines().findFirst().orElseThrow().strip())
+                .findFirst().orElseThrow(() -> new IllegalStateException("Add data-testid to subscription rows"));
         open.click();
         ready(id("ets-ets-subscription-page-button-01"));
         wait.withMessage("Expected the selected subscription rider in the heading")
-                .until(d -> d.findElement(By.cssSelector("main h1")).getText().strip().equalsIgnoreCase(rider));
+                .until(d -> TestIds.text(d).lines().anyMatch(rider::equalsIgnoreCase));
     }
 
     public void searchAndClear(String key, String emptyText) {
-        By box = key.equals("drivers") ? By.cssSelector("input[aria-label='Search drivers']") : id(key);
+        By box = id(key);
         if (key.equals("coupons-coupons-page-input-01")) {
             select("coupons-coupons-page-select-01", "All statuses");
         }
-        if (key.equals("drivers")) {
-            select("option=All verification states", "All verification states");
-            select("option=Live: all", "Live: all");
+        if (key.equals("drivers-search-input")) {
+            select("drivers-verification-select", "All verification states");
+            select("drivers-live-status-select", "Live: all");
         }
-        By rows = By.cssSelector("main tbody tr");
-        wait.until(visibilityOfElementLocated(rows));
+        wait.until(d -> !TestIds.rows(d).isEmpty());
         try {
             ready(box).sendKeys("SELENIUMQANOMATCHZX");
             contains(emptyText);
-            wait.until(invisibilityOfElementLocated(rows));
+            wait.until(d -> TestIds.rows(d).isEmpty());
         } finally {
             ready(box).sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
         }
-        wait.until(visibilityOfElementLocated(rows));
+        wait.until(d -> !TestIds.rows(d).isEmpty());
     }
 
     public String tripDate() {
@@ -137,7 +139,10 @@ public class OperationsPage {
     }
 
     private WebElement firstRow() {
-        return ready(By.cssSelector("main tbody tr"));
+        return wait.withMessage("Add data-testid to each result row").until(d -> {
+            var rows = TestIds.rows(d);
+            return rows.isEmpty() ? null : rows.get(0);
+        });
     }
 
     public void turnPageAndReturn() {
@@ -151,17 +156,17 @@ public class OperationsPage {
 
     public void inspectRecord(String control) {
         firstRow().click();
-        By dialog = By.cssSelector("[role='dialog'], dialog");
+        By dialog = id("modal-close");
         wait.until(visibilityOfElementLocated(dialog));
         ready(id(control));
         if (control.equals("support-ticket-detail-button-05")) {
             click(control);
             wait.until(d -> d.findElements(id("modal-close")).size() > 1
-                    || d.findElement(dialog).getText().contains("History"));
+                    || TestIds.text(d).contains("History"));
         }
         click("modal-close");
         if (driver.findElements(id("modal-close")).stream().anyMatch(WebElement::isDisplayed)) {
-            driver.switchTo().activeElement().sendKeys(Keys.ESCAPE);
+            click("modal-close");
         }
         wait.until(invisibilityOfElementLocated(dialog));
     }

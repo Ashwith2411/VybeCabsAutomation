@@ -16,7 +16,7 @@ public class DriverApplicationsTest extends BrowserSession {
     public void TC_APPLICATIONS_002() {
         ops.visit("/drivers/applications");
         check("Driver Applications");
-        ops.click("drivers-driver-applications-page-button-04");
+        ops.clickFirst("application-review-");
         ops.click("drivers-driver-application-review-page-button-02");
         check("Driver Applications");
     }

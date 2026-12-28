@@ -9,7 +9,7 @@ public class TripHistoryTest extends BrowserSession {
     public void TC_HISTORY_001() {
         ops.visit("/ets/history");
         check("Trip history");
-        assertEquals(ops.select("option=All plans", "Premium"), "Premium");
+        assertEquals(ops.select("trip-history-plan-select", "Premium"), "Premium");
     }
     @Test(priority=414, groups="read")
     public void TC_TRIPHISTORY_visibleControls() {
