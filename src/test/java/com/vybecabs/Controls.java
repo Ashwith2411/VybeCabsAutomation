@@ -18,7 +18,7 @@ public class Controls {
         wait=new WebDriverWait(driver,Duration.ofSeconds(25));
         wait.ignoring(StaleElementReferenceException.class);
     }
-    public By id(String key){return By.cssSelector("[data-testid='"+key+"']");}
+    public By id(String key){return TestIds.exact(key);}
     public WebElement ready(String key){return wait.until(elementToBeClickable(id(key)));}
     public void click(String key){ready(key).click();}
     public void hidden(String key){wait.until(invisibilityOfElementLocated(id(key)));}
@@ -41,13 +41,13 @@ public class Controls {
     // A generated checklist, not a claim that the control's business action succeeded.
     public void inventory(String area) {
         String rows=(String)((JavascriptExecutor)driver).executeScript("""
-          const all=document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=menuitem],[role=switch],[role=checkbox],[role=link],[onclick],[tabindex],label[for], [contenteditable=true],tr');
+          const all=document.querySelectorAll('[data-testid]');
           let out=[], counts={};
           for(const e of all){
             const s=getComputedStyle(e),r=e.getBoundingClientRect();
             if(!r.width||!r.height||s.visibility==='hidden'||(e.matches('tr')&&s.cursor!=='pointer'))continue;
             const tag=e.getAttribute('role')||e.type||e.localName;
-            const key=e.getAttribute('data-testid')||e.id||e.localName;
+            const key=e.getAttribute('data-testid');
             const n=counts[key]=(counts[key]||0)+1;
             const state=e.matches(':disabled,[aria-disabled=true]')?'disabled':s.pointerEvents==='none'?'pointer blocked':'visible';
             const action=state==='disabled'?'Check disabled state and prerequisite':e.matches('select')?'Select each option, compare results, restore':e.matches('input,textarea')?'Check valid, invalid, clear and restore':e.matches('a')?'Verify destination and return':'Activate on test data and verify outcome or cancel';
@@ -83,101 +83,125 @@ public class Controls {
             assertEquals(ready(key).isSelected(),initial);
         }
     }
+    private String firstResult(){
+        return wait.withMessage("Pagination requires data-testid on result rows").until(d->{
+            var rows=TestIds.rows(d);
+            return rows.isEmpty()?null:rows.get(0).getText();
+        });
+    }
     public void pages(String prev,String next){
-        if(driver.findElements(id(next)).isEmpty()||!driver.findElement(id(next)).isEnabled())
-            throw new SkipException("Only one page available for "+next);
-        By row=By.cssSelector("main tbody tr");
-        String initial=wait.until(visibilityOfElementLocated(row)).getText();
+        if(driver.findElements(id(next)).isEmpty())
+            throw new SkipException("Next-page control is absent. Check pagination visibility and data-testid=" + next);
+        if(!driver.findElement(id(next)).isEnabled())
+            throw new SkipException("Next-page control is disabled. No further results available for "+next);
+
+        String initial=firstResult();
         click(next);
         try {
-            wait.until(d->!d.findElement(row).getText().isBlank()&&!d.findElement(row).getText().equals(initial));
+            wait.until(d->!firstResult().isBlank()&&!firstResult().equals(initial));
         } finally {
             click(prev);
-            wait.until(d->d.findElement(row).getText().equals(initial));
+            wait.until(d->firstResult().equals(initial));
         }
     }
     public void reports(String prefix,String close,String from,String to,String area){
-        By cards=By.cssSelector("button[data-testid^='"+prefix+"']");
-        int size=driver.findElements(cards).size();
-        assertTrue(size>0);
-        for(int i=0;i<size;i++){
-            driver.findElements(cards).get(i).click();
+        var cards=driver.findElements(TestIds.prefix(prefix)).stream()
+            .filter(WebElement::isDisplayed).map(card->card.getDomAttribute("data-testid")).toList();
+        assertFalse(cards.isEmpty(), "No reports for "+prefix);
+        assertEquals(new HashSet<>(cards).size(), cards.size(), "Repeated report IDs");
+        var failures=new ArrayList<String>();
+        for(String card: cards){
             try {
+                clickCentered(id(card));
                 ready(close);
-                inventory(area+"-"+(i+1));
-                if(!driver.findElements(id(from)).isEmpty()){
-                    assertEquals(ready(from).getDomProperty("type"),"date");
-                    assertTrue(ready(from).getDomProperty("value").compareTo(ready(to).getDomProperty("value"))<=0);
+                inventory(area+"-"+card);
+                new DateRangeCheck(driver,area+" "+card).check(from,to);
+            } catch (RuntimeException | AssertionError error) {
+                String reason=ConsoleReasons.describe(error);
+                ConsoleReasons.check("FAIL",area,card,"Date range",reason);
+                failures.add(card+" - "+reason);
+            } finally {
+                if(driver.findElements(id(close)).stream().anyMatch(WebElement::isDisplayed)){
+                    click(close);
+                    hidden(close);
                 }
-            } finally {click(close);hidden(close);}
+            }
         }
+        assertTrue(failures.isEmpty(), String.join(" | ",failures));
     }
-
     public void blankForm(String open,String submit,String cancel,String... errors){
         click(open);
         try {
             click(submit);
-            for(String error:errors) wait.until(textToBePresentInElementLocated(By.tagName("body"),error));
+            for(String error:errors) wait.until(d->TestIds.text(d).contains(error));
             ready(cancel);
         } finally {click(cancel);hidden(cancel);}
     }
-    public void expandAndRestore(String selector){
-        By by=By.cssSelector(selector);
-        if(driver.findElements(by).isEmpty()) throw new SkipException("No expandable records: "+selector);
+    public void expandAndRestore(By by){
+        if(driver.findElements(by).isEmpty()) throw new SkipException("No expandable records: "+by);
         WebElement e=wait.until(elementToBeClickable(by));
         String initial=e.getDomAttribute("aria-expanded");
         assertNotNull(initial);
-        e.click();
+        clickCentered(by);
         try {
             wait.until(d->!initial.equals(d.findElement(by).getDomAttribute("aria-expanded")));
         } finally {
-            wait.until(elementToBeClickable(by)).click();
+            clickCentered(by);
             wait.until(d->initial.equals(d.findElement(by).getDomAttribute("aria-expanded")));
         }
     }
-    public void chip(String label) {
-        By by=By.xpath("//main//*[@role='group']//button[normalize-space(.)=\""+label+"\"]");
+    public void clickCentered(By by) {
+        wait.ignoring(ElementClickInterceptedException.class).until(d -> {
+            WebElement button = d.findElement(by);
+            ((JavascriptExecutor)d).executeScript("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", button);
+            button.click();
+            return true;
+        });
+    }
+    public void chip(String key,String label) {
+        By by=id(key);
         WebElement button=wait.until(elementToBeClickable(by));
         assertEquals(button.getDomAttribute("aria-pressed"),"false");
         String range=button.getDomAttribute("title");
-        button.click();
+        clickCentered(by);
         try {
             wait.until(d->"true".equals(d.findElement(by).getDomAttribute("aria-pressed")));
-            settled();
-            var rows=driver.findElements(By.cssSelector("main tbody tr"));
+            TestIds.awaitStableResults(driver);
+            var rows=TestIds.rows(driver);
             if(rows.isEmpty()){
-                assertTrue(driver.findElement(By.tagName("main")).getText().contains("0 requests"),"Missing empty state");
+                assertTrue(TestIds.text(driver).contains("0 requests"),"Missing empty state");
                 Reporter.log(label+" has no records for this period",true);
             }
             for(WebElement row:rows){
                 if(range!=null&&range.contains(" to ")){
-                    String time=row.findElements(By.tagName("td")).get(3).getText().strip();
+                    String time=TestIds.cells(row).get(3);
                     assertTrue(time.matches("\\d{2}:\\d{2}"));
                     String[] bounds=range.split(" to ");
                     boolean after=time.compareTo(bounds[0])>=0,before=time.compareTo(bounds[1])<=0;
                     assertTrue(bounds[0].compareTo(bounds[1])<=0?after&&before:after||before,label+" returned "+time);
                 } else {
-                    assertTrue(row.findElements(By.tagName("td")).stream()
-                        .anyMatch(cell->cell.getText().strip().equalsIgnoreCase(label)), "Status mismatch for "+label);
+                    assertTrue(TestIds.cells(row).stream()
+                        .anyMatch(cell->cell.equalsIgnoreCase(label)), "Status mismatch for "+label);
                 }
             }
         } finally {
-            if("true".equals(driver.findElement(by).getDomAttribute("aria-pressed"))) wait.until(elementToBeClickable(by)).click();
+            if("true".equals(driver.findElement(by).getDomAttribute("aria-pressed"))) clickCentered(by);
             wait.until(d->"false".equals(d.findElement(by).getDomAttribute("aria-pressed")));
-            settled();
+            TestIds.awaitStableResults(driver);
         }
     }
     private void settled(){
         wait.until(d->{
-            String t=d.findElement(By.tagName("main")).getText();
+            String t=TestIds.text(d);
             return !t.contains("Loading")&&!t.contains("Refreshing")&&!t.contains("Session no longer valid");
         });
     }
     public void clearFilters(){
-        By clear=By.xpath("//main//*[@role='group']//button[normalize-space(.)='Clear']");
+        By clear=id("requests-status-clear-button");
         wait.until(elementToBeClickable(clear)).click();
         wait.until(invisibilityOfElementLocated(clear));
-        assertTrue(driver.findElements(By.cssSelector("main [role=group] [aria-pressed=true]")).isEmpty());
+        assertTrue(driver.findElements(TestIds.prefix("requests-status-chip-")).stream()
+            .noneMatch(e->"true".equals(e.getDomAttribute("aria-pressed"))));
         settled();
     }
 }
